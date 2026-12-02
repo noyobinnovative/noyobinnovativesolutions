@@ -238,22 +238,74 @@
   /* ---------- Forms (enquiry and careers) ---------- */
   $$('form[data-form]').forEach(function (form) {
     var status = $('.form-status', form), submit = $('button[type="submit"]', form);
+    var phone = $('[data-international-phone]', form);
+    var phoneInput = phone && window.intlTelInput && window.intlTelInput(phone, {
+      initialCountry: 'in',
+      separateDialCode: true,
+      strictMode: true,
+      placeholderNumberType: 'MOBILE',
+      validationNumberTypes: ['MOBILE', 'FIXED_LINE']
+    });
     function setStatus(type, text) { status.className = 'form-status ' + type; status.textContent = text; }
+    var emailInput = form.elements.email;
+    var emailError = $('#email-error', form);
+
+    function showEmailError(message) {
+      emailError.textContent = message;
+      if (message) emailInput.setAttribute('aria-invalid', 'true');
+      else emailInput.removeAttribute('aria-invalid');
+    }
+
+    function validateEmail() {
+      if (emailInput.validity.valid) {
+        showEmailError('');
+        return true;
+      }
+      showEmailError(emailInput.validity.valueMissing
+        ? 'Enter your email address.'
+        : 'Enter an email address like name@example.com.');
+      return false;
+    }
+
+    if (emailError) {
+      emailInput.addEventListener('blur', function () {
+        if (emailInput.value) validateEmail();
+      });
+      emailInput.addEventListener('input', function () {
+        if (emailInput.hasAttribute('aria-invalid')) validateEmail();
+      });
+      form.addEventListener('reset', function () { showEmailError(''); });
+    }
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (emailError && !validateEmail()) {
+        setStatus('', '');
+        emailInput.focus();
+        return;
+      }
       var bad = false;
       $$('[required]', form).forEach(function (f) { if (!f.value.trim()) bad = true; });
-      var em = form.elements.email ? form.elements.email.value.trim() : 'x@x.xx';
-      if (bad || !/^\S+@\S+\.\S+$/.test(em)) {
-        setStatus('err', 'Please fill in the required fields and enter a valid email address.');
+      var invalidEmail = !emailError && emailInput && !/^\S+@\S+\.\S+$/.test(emailInput.value.trim());
+      if (bad || invalidEmail) {
+        setStatus('err', emailError ? 'Please fill in the required fields.' : 'Please fill in the required fields and enter a valid email address.');
         return;
       }
       var subject = form.getAttribute('data-subject') || 'Website enquiry';
+      var phoneNumber = phone ? phone.value.trim() : '';
+      if (phoneInput && phoneNumber) {
+        if (!phoneInput.isValidNumber()) {
+          setStatus('err', 'Enter a valid phone number for the selected country.');
+          phone.focus();
+          return;
+        }
+        phoneNumber = phoneInput.getNumber();
+      }
       var name = form.elements.name ? form.elements.name.value.trim() : '';
       var lines = [];
       $$('input, select, textarea', form).forEach(function (f) {
         if (!f.name || f.name.charAt(0) === '_' || f.type === 'checkbox') return;
-        if (f.value) lines.push(f.name.charAt(0).toUpperCase() + f.name.slice(1) + ': ' + f.value);
+        var value = f === phone ? phoneNumber : f.value;
+        if (value) lines.push(f.name.charAt(0).toUpperCase() + f.name.slice(1) + ': ' + value);
       });
       var summary = lines.join('\n');
       var endpoint = String(C.formEndpoint || '').trim();
@@ -263,10 +315,15 @@
         submit.classList.add('loading');
         setStatus('', 'Sending...');
         var fd = new FormData(form); fd.append('_subject', subject + (name ? ' from ' + name : ''));
+        if (phoneNumber) fd.set(phone.name, phoneNumber);
         fetch(endpoint, { method: 'POST', body: fd, headers: { 'Accept': 'application/json' } })
           .then(function (r) {
             if (!r.ok) throw new Error('failed');
             form.reset();
+            if (phoneInput) {
+              phoneInput.setNumber('');
+              phoneInput.setCountry('in');
+            }
             setStatus('ok', 'Thank you. We have received your message and will reply soon.');
           })
           .catch(function () { setStatus('err', 'Something went wrong. Please try again in a moment.'); })

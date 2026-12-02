@@ -26,6 +26,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
 <script>document.documentElement.className += " js";</script>
 <link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.12.5/build/css/intlTelInput.min.css">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -202,9 +203,13 @@
       <ol class="next-steps"><li><span>We read your message and reply with any questions.</span></li><li><span>We schedule a free consultation to understand your goals.</span></li><li><span>You receive a clear scope, timeline and itemised estimate.</span></li></ol>
     </div>
     <form class="form" id="leadForm" data-form data-subject="Project enquiry" novalidate><div class="field"><label for="name">Full name *</label><input id="name" name="name" type="text" autocomplete="name" required></div>
-<div class="field"><label for="email">Email *</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+<div class="field">
+  <label for="email">Email *</label>
+  <input id="email" name="email" type="email" autocomplete="email" pattern="[^\s@.]+(?:\.[^\s@.]+)*@[^@]+\.[^@]+" aria-describedby="email-error" required>
+  <p id="email-error" class="field-error" aria-live="polite"></p>
+</div>
 <div class="field"><label for="company">Company</label><input id="company" name="company" type="text" autocomplete="organization"></div>
-<div class="field"><label for="phone">Phone or WhatsApp</label><input id="phone" name="phone" type="tel" autocomplete="tel"></div>
+<div class="field"><label for="phone">Phone or WhatsApp</label><input id="phone" name="phone" type="tel" autocomplete="tel-national" data-international-phone></div>
 <div class="field"><label for="service">What do you need?</label><select id="service" name="service"><option>Website design and development</option><option>Mobile app</option><option>Digital marketing and SEO</option><option>Data analytics</option><option>Branding and logo design</option><option>More than one service</option><option>Not sure yet</option></select></div>
 <div class="field"><label for="timeline">When do you want to start?</label><select id="timeline" name="timeline"><option>As soon as possible</option><option>Within 1 to 3 months</option><option>In 3 to 6 months</option><option>Just exploring</option></select></div>
 <div class="field full"><label for="message">Tell us about your project *</label><textarea id="message" name="message" required></textarea></div>
@@ -248,6 +253,7 @@
 <button class="totop" id="toTop" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 <script src="/assets/config.js"></script>
 <script src="/assets/projects.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.12.5/build/js/intlTelInputWithUtils.min.js" defer></script>
 <script src="/assets/main.js" defer></script>
 </body>
 </html>

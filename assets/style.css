@@ -158,11 +158,14 @@ dl.stack { margin-block: 1.75rem 0; }
 .field { display: flex; flex-direction: column; gap: .4rem; }
 .field.full { grid-column: 1 / -1; }
 .field label { font-weight: 700; font-size: .95rem; color: var(--ink); }
+.field-error { margin: 0; color: #B42318; font-size: .875rem; }
+.field-error:empty { margin-top: -.4rem; }
 .field input, .field select, .field textarea {
   font: inherit; color: var(--ink); padding: .85rem 1rem; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; width: 100%;
 }
 .field textarea { min-height: 130px; resize: vertical; }
 .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 4px rgba(1,53,189,.14); }
+.field input[aria-invalid="true"] { border-color: #B42318; }
 .form .btn { grid-column: 1 / -1; justify-self: start; }
 .form-status { grid-column: 1 / -1; font-weight: 500; min-height: 1.5em; }
 .form-status.ok { color: #0B7A3E; }
