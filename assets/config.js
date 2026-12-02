@@ -7,6 +7,6 @@ window.NOYOB = {
   whatsapp: "918547159821",  // country code + number
   booking: "",             // Calendly / Google Calendar booking link
   address: "Kerala, India",
-  formEndpoint: "",
+  formEndpoint: "https://formspree.io/f/mqpqrlwd",
   social: { instagram: "https://www.instagram.com/noyob_innovative/?hl=en", facebook: "https://www.facebook.com/profile.php?id=61575114533271" }
 };
