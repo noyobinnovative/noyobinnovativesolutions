@@ -7,6 +7,27 @@
   var C = window.NOYOB || {};
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
+  /* ---------- Google Analytics 4 ----------
+     Runs only on the real domain and only when ga4 is set in config.js.
+     Never send names, emails, phone numbers or messages here. */
+  var gaOn = /^G-[A-Z0-9]+$/.test(C.ga4 || '') && /(^|\.)noyobinnovative\.in$/.test(location.hostname);
+  function track(name, params) { if (gaOn) try { window.gtag('event', name, params || {}); } catch (x) {} }
+  if (gaOn) {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    window.gtag('config', C.ga4, { allow_google_signals: false, allow_ad_personalization_signals: false });
+    var gs = doc.createElement('script'); gs.async = true;
+    gs.src = 'https://www.googletagmanager.com/gtag/js?id=' + C.ga4; doc.head.appendChild(gs);
+    doc.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+      var u = a.getAttribute('href');
+      var where = a.closest('footer') ? 'footer' : a.closest('header') ? 'header' : a.closest('main') ? 'page' : 'floating button';
+      if (u.indexOf('https://wa.me/') === 0) track('whatsapp_click', { link_location: where });
+      else if (u.indexOf('tel:') === 0) track('phone_click', { link_location: where });
+    });
+  }
+
   /* ---------- Mobile menu and services dropdown ---------- */
   var btn = $('#menuBtn'), nav = $('#nav');
   if (btn && nav) {
@@ -312,6 +333,7 @@
       var email = String(C.email || '').trim();
 
       if (endpoint) {
+        var isJob = subject === 'Career application', service = form.elements.service ? form.elements.service.value : '';
         submit.classList.add('loading');
         setStatus('', 'Sending...');
         var fd = new FormData(form); fd.append('_subject', subject + (name ? ' from ' + name : ''));
@@ -319,6 +341,7 @@
         fetch(endpoint, { method: 'POST', body: fd, headers: { 'Accept': 'application/json' } })
           .then(function (r) {
             if (!r.ok) throw new Error('failed');
+            track(isJob ? 'job_application' : 'generate_lead', isJob ? {} : { service: service });
             form.reset();
             if (phoneInput) {
               phoneInput.setNumber('');

@@ -2,6 +2,7 @@
    formEndpoint: your Formspree (or similar) form URL, e.g. "https://formspree.io/f/abcdwxyz"
    If formEndpoint is empty but email is set, forms open the visitor's email app instead. */
 window.NOYOB = {
+  ga4: "",                 // Google Analytics Measurement ID, e.g. "G-XXXXXXXXXX". Empty = analytics off
   email: "",
   phone: "+91 85471 59821",
   whatsapp: "918547159821",  // country code + number
