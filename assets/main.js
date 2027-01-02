@@ -7,18 +7,35 @@
   var C = window.NOYOB || {};
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
-  /* ---------- Google Analytics 4 ----------
-     Runs only on the real domain and only when ga4 is set in config.js.
+  /* ---------- Google Tag Manager / Google Analytics 4 ----------
+     Runs only on the real domain. With gtm set in config.js, Tag Manager loads GA4;
+     without it, GA4 loads directly. Never both, or visits are counted twice.
      Never send names, emails, phone numbers or messages here. */
-  var gaOn = /^G-[A-Z0-9]+$/.test(C.ga4 || '') && /(^|\.)noyobinnovative\.in$/.test(location.hostname);
-  function track(name, params) { if (gaOn) try { window.gtag('event', name, params || {}); } catch (x) {} }
-  if (gaOn) {
+  var liveSite = /(^|\.)noyobinnovative\.in$/.test(location.hostname);
+  var gtmOn = liveSite && /^GTM-[A-Z0-9]+$/.test(C.gtm || '');
+  var gaOn = liveSite && !gtmOn && /^G-[A-Z0-9]+$/.test(C.ga4 || '');
+  function track(name, params) {
+    params = params || {};
+    try {
+      // Tag Manager remembers values between events, so unused ones are cleared each time.
+      if (gtmOn) window.dataLayer.push({ event: name, link_location: params.link_location, service: params.service });
+      else if (gaOn) window.gtag('event', name, params);
+    } catch (x) {}
+  }
+  if (gtmOn) {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+    var ts = doc.createElement('script'); ts.async = true;
+    ts.src = 'https://www.googletagmanager.com/gtm.js?id=' + C.gtm; doc.head.appendChild(ts);
+  } else if (gaOn) {
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { window.dataLayer.push(arguments); };
     window.gtag('js', new Date());
     window.gtag('config', C.ga4, { allow_google_signals: false, allow_ad_personalization_signals: false });
     var gs = doc.createElement('script'); gs.async = true;
     gs.src = 'https://www.googletagmanager.com/gtag/js?id=' + C.ga4; doc.head.appendChild(gs);
+  }
+  if (gtmOn || gaOn) {
     doc.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
       var u = a.getAttribute('href');

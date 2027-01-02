@@ -2,6 +2,7 @@
    formEndpoint: your Formspree (or similar) form URL, e.g. "https://formspree.io/f/abcdwxyz"
    If formEndpoint is empty but email is set, forms open the visitor's email app instead. */
 window.NOYOB = {
+  gtm: "GTM-P23ZQPKV",                 // Google Tag Manager container. When set, GA4 loads through Tag Manager and ga4 below is only the fallback. Empty = load GA4 directly
   ga4: "G-QM4GDHCPCN",                 // Google Analytics Measurement ID, e.g. "G-XXXXXXXXXX". Empty = analytics off
   email: "",
   phone: "+91 85471 59821",
